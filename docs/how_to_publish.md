@@ -14,9 +14,9 @@ Create a static `ard.json` manifest listing your agentic resources. Below is a c
 {
   "entries": [
     {
-      "identifier": "urn:air:acme.com:server:weather",
+      "identifier": "urn:air:acme.com:server/weather",
       "displayName": "Acme Weather Telemetry Server",
-      "type": "application/mcp-server+json",
+      "type": "application/mcp-server-card+json",
       "url": "https://api.acme.com/mcp/weather.json",
       "capabilities": ["WeatherTool", "ForecastTool"],
       "description": "An enterprise weather MCP server providing live telemetry.",
@@ -29,7 +29,7 @@ Create a static `ard.json` manifest listing your agentic resources. Below is a c
 }
 ```
 
-*   **`identifier`**: Naming must follow the domain-anchored URN standard: `urn:air:<your-domain>:<namespace>:<agent-name>`.
+*   **`identifier`**: Naming must follow the domain-anchored URN form `urn:air:<your-domain>:<name>[:<kind>]` (spec Appendix C, ADR-0011). Use `/` or `.` inside `<name>` to organize names, never a colon.
 *   **`representativeQueries`**: Provide **2–5 natural language queries** to enable high-fidelity semantic vector search.
 
 *  **Tip:** Phrase `representativeQueries` in the searcher's vocabulary — the words someone trying to get a task done would actually type — not your internal product terminology. If the queries use jargon only your team knows, the resource won't surface for the people who need it.

@@ -52,7 +52,7 @@ Examples of the execution mechanisms and resource types ARD wraps: Model Context
 
 ### Media type
 
-The IANA media type in a catalog entry's `type` field, identifying what an artifact is — e.g. `application/mcp-server+json`, `application/a2a-agent-card+json`, `application/ai-skill`. ARD acts as an envelope over these.
+The IANA media type in a catalog entry's `type` field, identifying what an artifact is — e.g. `application/mcp-server-card+json`, `application/a2a-agent-card+json`, `application/agent-skills+md`. ARD acts as an envelope over these.
 
 ### Publisher
 
@@ -80,7 +80,7 @@ Optional verifiable identity and trust metadata on a catalog entry (`trustManife
 
 ### URN identifier
 
-A catalog entry's domain-anchored logical identifier, `urn:air:<publisher>:<namespace>:<agent-name>`, where `<publisher>` is a verifiable domain. It roots identity in DNS and stays stable as infrastructure changes.
+A catalog entry's domain-anchored logical identifier, `urn:air:<publisher>:<name>[:<kind>]` (Appendix C, ADR-0011), where `<publisher>` is a verifiable domain. It roots identity in DNS and stays stable as infrastructure changes.
 
 ### Well-known URI
 

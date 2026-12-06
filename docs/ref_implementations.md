@@ -306,3 +306,49 @@ curl -sS -G "https://your-registry.example.com/api/v1/ard/agents" \
 ```
 
 `score` is semantic relevance only (0–100). Governance signals the registry already tracks — approval state, trust, availability, and supported harnesses — are returned as separate named fields (`obs:approval`, `obs:trust`, `obs:availability`, `obs:supportedHarnesses`) rather than blended into the score. Federation is bounded by an administrator allowlist and selectable per request (`none` / `auto` / `referrals`), so internal search text never leaves the deployment unless an upstream is explicitly allowed. Conformance is tested in CI against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) pinned at the implemented spec commit.
+
+## CrawlCheck
+
+[CrawlCheck](https://crawlcheck.io) runs an ARD registry and observes the domains behind what it indexes.
+
+The registry at `https://crawlcheck.io/ard` indexes the remote MCP servers listed in the official MCP Registry, each with what its endpoint answered to an MCP handshake (`initialize`, then `tools/list`; no tool is called), plus the ARD manifests CrawlCheck reads while scanning sites. Each result says how it is tied to its publisher in `metadata.binding`: `manifest` (read from the publisher's own manifest), `domain` (the domain the registry name claims serves the endpoint), `github-account` (the name sits under a GitHub account, which names no domain) or `none`. Clients can filter on it, and Explore counts it. Making this a standard member is proposed in [ard-spec #118](https://github.com/ards-project/ard-spec/issues/118).
+
+Separately, CrawlCheck fetches a domain as a browser and as a set of named AI agents, and signs a record of what each one was served. A per-action decision (`allow`, `warn`, `require_confirmation`, `block`) built on that record is the check the FAQ leaves to "the client that verifies these signals" before invoking.
+
+### Search: results with manifest or domain binding
+
+```bash
+curl -sS -X POST https://crawlcheck.io/ard/search \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"check robots.txt rules for AI crawlers","filter":{"metadata.binding":["manifest","domain"]}},"pageSize":5}' \
+  | jq -r '.results[] | "\(.displayName)\t\(.metadata.binding)\t\(.score)"'
+```
+
+### Explore and browse
+
+```bash
+# How the matches for a task are bound (same relevance cutoff as Search)
+curl -sS -X POST https://crawlcheck.io/ard/explore \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"create a GitHub issue"},"resultType":{"facets":[{"field":"metadata.binding"},{"field":"metadata.outcome"}]}}' \
+  | jq '.facets'
+
+# Domain-bound entries, in a fixed order
+curl -sS -G https://crawlcheck.io/ard/agents \
+  --data-urlencode 'filter=metadata.binding = "domain"' \
+  --data-urlencode 'pageSize=20' \
+  | jq -r '.items[] | "\(.displayName)\t\(.metadata.publisher)"'
+```
+
+`GET /agents` takes the Appendix A filter fields (`displayName`, `type`, `publisherId`, `updatedAfter`) plus the `metadata.*` fields above. It and whole-registry Explore answer from a listing whose date is in `asOf`; `complete` says whether that listing covers the full index yet.
+
+### Check a domain before invoking
+
+```bash
+curl -sS "https://crawlcheck.io/api/v1/preflight?domain=example.com&action=connect" \
+  | jq '{decision, reason_codes}'
+```
+
+Answers are Ed25519-signed. The keys are at `https://crawlcheck.io/.well-known/http-message-signatures-directory` and an offline verifier is at `https://crawlcheck.io/crawlcheck-verify.mjs`.
+
+The manifest at `https://crawlcheck.io/.well-known/ard.json` and the registry pass the [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in manifest, publisher and registry modes.

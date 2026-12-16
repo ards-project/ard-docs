@@ -12,6 +12,7 @@ Create a static `ard.json` manifest listing your agentic resources. Below is a c
 
 ```json
 {
+  "specVersion": "1.0",
   "entries": [
     {
       "identifier": "urn:air:acme.com:server/weather",

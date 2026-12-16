@@ -2,7 +2,7 @@
 
 ARD is designed as a **superset** of existing agent and tool discovery approaches. It is not a replacement for other registries; rather, it acts as a federated overlay that unites them.
 
-*   **Universal envelope**: Anything can get an ARD entry — an MCP server, a Skill, an ACP agent, an A2A agent, a traditional REST API, or whatever comes next. Entries are identified by IANA media type, so a new kind of artifact needs a new type rather than a revision of this specification.
+*   **Universal envelope**: Anything can get an ARD entry — an MCP server, a Skill, an Agent Plugin, an ACP agent, an A2A agent, a traditional REST API, or whatever comes next. Entries are identified by IANA media type, so a new kind of artifact needs a new type rather than a revision of this specification.
 *   **Federated indexing**: Once an entry is published, it can be indexed by any ARD discovery service. You don't have to choose between registries; a discovery service can consume all of them, or you can curate your own subset.
 
 ---
@@ -21,7 +21,7 @@ In practice this means a single document can serve both ecosystems today without
 
 ## How does ARD relate to registries and tool catalogs?
 
-The ecosystem already has many **curated collections of agentic resources**: registries for MCP servers and A2A agents, plugin directories like [Open Plugins](https://open-plugins.com/), and platform tool catalogs from some partners. Each is a **centralized directory** — resources are submitted to it, it owns the canonical list, and clients query that one list. They're useful, but each is an island, with its own onboarding, governance, and reach.
+The ecosystem already has many **curated collections of agentic resources**: registries for MCP servers, A2A agents, and Agent Plugins, as well as platform tool catalogs from some partners. Each is a **centralized directory** — resources are submitted to it, it owns the canonical list, and clients query that one list. They're useful, but each is an island, with its own onboarding, governance, and reach.
 
 ARD inverts the relationship. Instead of publishing *into* each collection, a publisher describes a resource once on its own domain (`yourdomain.com/.well-known/ard.json`), and any discovery service can index it organically — no central gatekeeper, no per-collection re-registration. Discovery becomes a property of the open web, the way search engines crawl sites, rather than a list owned by one operator.
 

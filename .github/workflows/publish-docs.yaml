@@ -4,10 +4,11 @@ on:
   push:
     branches:
       - main
-  # The /spec/ page is fetched from ard-spec at build time, so a spec change
-  # reaches the site only when the site is rebuilt. Rebuild daily and on demand.
-  schedule:
-    - cron: "41 7 * * *"
+  # The spec page is fetched from ards-project/ard-spec at build time by
+  # hooks/spec_from_canonical.py, so it goes stale whenever that repo changes and
+  # this one doesn't. This lets a maintainer rebuild from the Actions tab, or with
+  # `gh workflow run publish-docs.yaml --repo ards-project/ard-docs`, without
+  # pushing a commit here first.
   workflow_dispatch:
 
 permissions:
@@ -18,33 +19,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-
-      # Pin the spec commit for this build, and on the daily run skip the deploy when the
-      # live /spec/ page already shows that commit (no change upstream, no gh-pages commit).
-      - name: Spec commit
-        id: spec
-        run: |
-          sha=$(git ls-remote https://github.com/ards-project/ard-spec refs/heads/main | cut -f1)
-          echo "ARD_SPEC_SHA=$sha" >> "$GITHUB_ENV"
-          live=$(curl -fsS https://agenticresourcediscovery.org/spec/ | grep -o 'ard-spec@[0-9a-f]\{40\}' | head -1 | cut -d@ -f2 || true)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$live" = "$sha" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
-
+      
       - name: Configure Git Credentials
-        if: steps.spec.outputs.skip != 'true'
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           
       - uses: actions/setup-python@v6
-        if: steps.spec.outputs.skip != 'true'
         with:
           python-version: 3.x
           
       - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV
-        if: steps.spec.outputs.skip != 'true'
       
       - name: Cache Material Theme Assets
-        if: steps.spec.outputs.skip != 'true'
         uses: actions/cache@v5
         with:
           key: mkdocs-material-${{ env.cache_id }}
@@ -53,14 +40,12 @@ jobs:
             mkdocs-material-
             
       - name: Install Dependencies
-        if: steps.spec.outputs.skip != 'true'
         run: pip install -r requirements-docs.txt
 
       # The spec page is rendered from the canonical ard-spec repo by the
       # `hooks/spec_from_canonical.py` build hook (configured in mkdocs.yml),
       # so a plain build keeps docs/spec.md in sync with no extra step.
       - name: Build site
-        if: steps.spec.outputs.skip != 'true'
         run: mkdocs build   # outputs to ./site
 
       # Custom domain (live): agenticresourcediscovery.org — apex A-records point to
@@ -68,5 +53,4 @@ jobs:
       # CNAME file on every deploy, so this MUST match the Pages custom domain or each
       # deploy will revert it.
       - name: Deploy to GitHub Pages
-        if: steps.spec.outputs.skip != 'true'
         run: ghp-import --no-jekyll --push --force --branch gh-pages --cname agenticresourcediscovery.org -m "Deploy ${{ github.sha }}" site

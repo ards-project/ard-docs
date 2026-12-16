@@ -340,7 +340,7 @@ curl -sS -G https://crawlcheck.io/ard/agents \
   | jq -r '.items[] | "\(.displayName)\t\(.metadata.publisher)"'
 ```
 
-`GET /agents` takes the Appendix A filter fields (`displayName`, `type`, `publisherId`, `updatedAfter`) plus the `metadata.*` fields above. The body is the ARD 1.0 list response (`items`, `total`, `pageToken`), and each item carries `type` and `url`. It and whole-registry Explore answer from a listing whose date is in the `x-ard-as-of` response header; `x-ard-complete` says whether that listing covers the full index yet.
+`GET /agents` takes the Appendix A filter fields (`displayName`, `type`, `publisherId`, `updatedAfter`) plus the `metadata.*` fields above. The body is the ARD 1.0 list response (`items`, plus `pageToken` when there is a next page, and `total` on an unfiltered list), and each item carries `type` and `url`. It and whole-registry Explore answer from a listing whose date is in the `x-ard-as-of` response header; `x-ard-complete` says whether that listing covers the full index yet.
 
 ### Check a domain before invoking
 

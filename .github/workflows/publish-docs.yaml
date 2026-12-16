@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  # The spec page is fetched from ards-project/ard-spec at build time by
+  # hooks/spec_from_canonical.py, so it goes stale whenever that repo changes and
+  # this one doesn't. This lets a maintainer rebuild from the Actions tab, or with
+  # `gh workflow run publish-docs.yaml --repo ards-project/ard-docs`, without
+  # pushing a commit here first.
+  workflow_dispatch:
 
 permissions:
   contents: write

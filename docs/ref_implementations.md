@@ -340,7 +340,7 @@ curl -sS -G https://crawlcheck.io/ard/agents \
   | jq -r '.items[] | "\(.displayName)\t\(.metadata.publisher)"'
 ```
 
-`GET /agents` takes the Appendix A filter fields (`displayName`, `type`, `publisherId`, `updatedAfter`) plus the `metadata.*` fields above. It and whole-registry Explore answer from a listing whose date is in `asOf`; `complete` says whether that listing covers the full index yet.
+`GET /agents` takes the Appendix A filter fields (`displayName`, `type`, `publisherId`, `updatedAfter`) plus the `metadata.*` fields above. The body is the ARD 1.0 list response (`items`, `total`, `pageToken`), and each item carries `type` and `url`. It and whole-registry Explore answer from a listing whose date is in the `x-ard-as-of` response header; `x-ard-complete` says whether that listing covers the full index yet.
 
 ### Check a domain before invoking
 
@@ -351,4 +351,4 @@ curl -sS "https://crawlcheck.io/api/v1/preflight?domain=example.com&action=conne
 
 Answers are Ed25519-signed. The keys are at `https://crawlcheck.io/.well-known/http-message-signatures-directory` and an offline verifier is at `https://crawlcheck.io/crawlcheck-verify.mjs`.
 
-The manifest at `https://crawlcheck.io/.well-known/ard.json` and the registry pass the [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in manifest, publisher and registry modes.
+The manifest at `https://crawlcheck.io/.well-known/ard.json` (also served at `/.well-known/ai-catalog.json`) is an ARD 1.0 document: `specVersion` "1.0", `trustManifests` with one `contributor` each, and identifiers in the `urn:air:<publisher>:<name>:<kind>` form. It and the registry pass the [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) from ard-spec main in manifest, publisher and registry modes with 0 errors and 0 warnings.

@@ -72,9 +72,20 @@ hooks:
   - hooks/context_from_canonical.py
 
 # Plugins
-# Empty list (not omitted) so MkDocs does NOT re-enable its default `search`
+# Listed explicitly (never omitted) so MkDocs does NOT re-enable its default `search`
 # plugin — this removes the header search box.
 plugins:
+  # Updates: dated posts in docs/updates/posts/, listed newest first on
+  # /updates/. Material's built-in blog plugin; no comments, authors or
+  # categories.
+  - blog:
+      blog_dir: updates
+      blog_toc: true
+      post_date_format: long
+      post_readtime: false
+      archive: false
+      categories: false
+      authors: false
   # `comparisons` was renamed to `interoperability`; keep the old URL working.
   - redirects:
       redirect_maps:
@@ -91,6 +102,7 @@ plugins:
 nav:
   - Home: index.md
   - Get started: get_started.md
+  - Updates: updates/index.md
   - About:
     - Introduction: introduction.md
     - How ARD works: how_ard_works.md

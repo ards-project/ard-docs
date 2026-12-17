@@ -2,6 +2,7 @@
 
 ARD is being designed, reviewed, and supported by agent builders at:
 
+- Amazon
 - Cisco
 - Databricks
 - GitHub
@@ -12,8 +13,10 @@ ARD is being designed, reviewed, and supported by agent builders at:
 - Nvidia
 - Ora
 - Salesforce
+- SAP
 - ServiceNow
 - Snowflake
+- Vercel
 
 All of you are building agents, tools, Skills, and more. We encourage you to add ARD support — see our [How to publish](how_to_publish.md) guide.
 

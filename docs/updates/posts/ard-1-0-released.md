@@ -21,9 +21,11 @@ entry, plus the terms discovery needs, chiefly `representativeQueries`.
   Consumers read both `/.well-known/ai-catalog.json` and `/.well-known/ard.json`,
   so publishers at either location stay discoverable. New publishers should serve
   `ai-catalog.json`.
-- **Identifiers and names:** identifiers follow AI Catalog's `urn:air` grammar by
-  convention, and any absolute URI is valid. `displayName` is now recommended,
-  not required.
+- **Identifiers and names:** identifiers follow AI Catalog's `urn:air` grammar
+  (`urn:air:<publisher>:<name>[:<kind>]`), which enables publisher trust binding;
+  other absolute URIs remain structurally accepted by the schema (with a
+  conformance warning) but carry no publisher binding. `displayName` is now
+  recommended, not required.
 - **Trust:** the trust envelope is AI Catalog's contributor-based
   `trustManifests`.
 

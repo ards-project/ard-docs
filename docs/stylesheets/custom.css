@@ -157,35 +157,10 @@ html[data-md-color-scheme="slate"] .upcoming-badge {
 
 /* Contributor logo wall — responsive, centered, with breathing room above. */
 .logo-wall {
+  display: block;
+  width: 100%;
   max-width: 880px;
-  margin: 2.5rem auto 0;
-  padding: 3rem 1rem 3.5rem;
-  background: #f8f8f8;
-}
-.logo-wall__title {
-  margin: 0 0 2.5rem;
-  text-align: center;
-  font-size: 1.25rem;
-  line-height: 1.35;
-  color: #555;
-}
-/* Wrapping rows, centered, so a partly filled last row stays balanced
-   whatever the number of logos. */
-.logo-wall__grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  row-gap: 2.5rem;
-}
-.logo-wall__grid p {
-  flex: 0 0 130px;
-  margin: 0;
-  text-align: center;
-}
-.logo-wall__grid img {
-  max-width: 100%;
   height: auto;
-  vertical-align: middle;
+  margin: 2.5rem auto 0;
 }
 

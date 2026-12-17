@@ -306,3 +306,40 @@ curl -sS -G "https://your-registry.example.com/api/v1/ard/agents" \
 ```
 
 `score` is semantic relevance only (0–100). Governance signals the registry already tracks — approval state, trust, availability, and supported harnesses — are returned as separate named fields (`obs:approval`, `obs:trust`, `obs:availability`, `obs:supportedHarnesses`) rather than blended into the score. Federation is bounded by an administrator allowlist and selectable per request (`none` / `auto` / `referrals`), so internal search text never leaves the deployment unless an upstream is explicitly allowed. Conformance is tested in CI against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) pinned at the implemented spec commit.
+
+## Neuronto
+
+[Neuronto](https://neuronto.com) is a hosted federated registry and publisher at `https://neuronto.com`, [open source](https://github.com/neuronto/agentic-resource-discovery) under Apache-2.0. It implements `federation: auto` as live fan-out: one query is answered from its own index and, concurrently, from the other public ARD registries, with the orderings fused by reciprocal rank fusion and per-upstream status reported in the response. It validates against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in both registry and publisher modes. Beyond the entry level, it introspects the MCP servers it indexes, reading each server's own `tools/list`, and serves that verified tool surface (31,000+ tools) as a searchable layer, with reachability and auth requirements recorded per endpoint.
+
+### Search the federation
+
+```bash
+# One query across this index and every public ARD registry, fused
+curl -sS -X POST https://neuronto.com/search \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"extract text from a pdf"},"federation":"auto","pageSize":5}' \
+  | jq -r '.results[] | "\(.displayName)\t\(.score)\t\(.source)"'
+
+# Browse: GET /agents and POST /explore implement the full contract
+curl -sS 'https://neuronto.com/agents?pageSize=5' | jq -r '.items[].identifier'
+```
+
+### Search verified tools
+
+```bash
+# Individual MCP tools, read from each live server's own tools/list
+curl -sS 'https://neuronto.com/tools?q=send+an+email&limit=5' \
+  | jq -r '.results[] | "\(.tool)\t\(.server)"'
+```
+
+### MCP
+
+Also reachable as an MCP server at `https://neuronto.com/mcp` (streamable HTTP, no key); its `find_resource`, `find_tool` and `registry_stats` tools query the same index. Its publisher manifest is at [`neuronto.com/.well-known/ard.json`](https://neuronto.com/.well-known/ard.json).
+
+### Check conformance
+
+```bash
+git clone https://github.com/ards-project/ard-spec
+ard-spec/conformance/bin/conformance-test registry  https://neuronto.com
+ard-spec/conformance/bin/conformance-test manifest https://neuronto.com/.well-known/ard.json
+```

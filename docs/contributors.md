@@ -20,7 +20,7 @@ ARD is being designed, reviewed, and supported by agent builders at:
 
 All of you are building agents, tools, Skills, and more. We encourage you to add ARD support — see our [How to publish](how_to_publish.md) guide.
 
-![Contributors to the Agentic Resource Discovery (ARD) specification: Cisco, Databricks, GitHub, GoDaddy, Google, Hugging Face, Microsoft, Nvidia, Ora, Salesforce, ServiceNow, Snowflake](assets/logo-wall.png){ .logo-wall }
+--8<-- "snippets/logo-wall.md"
 
 ## Acknowledgements
 

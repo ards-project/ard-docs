@@ -19,7 +19,7 @@ entry, plus the terms discovery needs, chiefly `representativeQueries`.
   `identifier`, `type` and one of `url` or `data`.
 - **Well-known document:** it is an `application/ai-catalog+json` document.
   Consumers read both `/.well-known/ai-catalog.json` and `/.well-known/ard.json`,
-  so existing publishers need no change. New publishers should serve
+  so publishers at either location stay discoverable. New publishers should serve
   `ai-catalog.json`.
 - **Identifiers and names:** identifiers follow AI Catalog's `urn:air` grammar by
   convention, and any absolute URI is valid. `displayName` is now recommended,
@@ -29,10 +29,6 @@ entry, plus the terms discovery needs, chiefly `representativeQueries`.
 
 1.0 also adds rules for multiple versions of one entry, and filter paths now use
 standard JSONPath (RFC 9535).
-
-**Notes for implementers.** Two things that conformed under v0.91 no longer do:
-a search result carrying only `identifier`, and a trust manifest carrying
-`identity`. The conformance tool in the spec repository checks both.
 
 **New participants.** AWS, SAP and Vercel are joining the effort, alongside the
 companies already contributing.

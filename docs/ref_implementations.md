@@ -124,7 +124,7 @@ curl -sS -X POST https://registry.desvela.dev/search \
   -d '{"query":{"text":"brand monitoring"},"pageSize":5}' \
   | jq -r '.results[] | "\(.displayName)\t\(.url)"'
 
-# Facet counts across the index (ARD spec §7.3)
+# Facet counts across the index (ARD spec §5.3.3)
 curl -sS -X POST https://registry.desvela.dev/explore \
   -H 'content-type: application/json' \
   -d '{"resultType":{"facets":[{"field":"type"}]}}' \

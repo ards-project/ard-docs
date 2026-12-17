@@ -40,7 +40,7 @@ POST https://your-discovery-service/search
 {
   "query": {
     "text": "book me a flight to Tokyo",
-    "filter": { "type": ["application/mcp-server+json"] }
+    "filter": { "type": ["application/mcp-server-card+json"] }
   },
   "federation": "referrals",
   "pageSize": 3
@@ -64,9 +64,9 @@ need — plus optional referrals:
 {
   "results": [
     {
-      "identifier": "urn:air:acme.com:travel:concierge",
+      "identifier": "urn:air:acme.com:travel/concierge",
       "displayName": "Travel Concierge",
-      "type": "application/mcp-server+json",
+      "type": "application/mcp-server-card+json",
       "url": "https://api.acme.com/mcp/travel.json",
       "score": 95,
       "source": "https://registry.acme.com/api/v1/"
@@ -91,7 +91,7 @@ rating — do that independently (Step 4).
 Before connecting to or invoking a discovered resource, verify the publisher:
 
 1. **Extract the domain** — parse the FQDN authority from the URN identifier
-   (`urn:air:acme.com:travel:…` ➜ `acme.com`).
+   (`urn:air:acme.com:travel/…` ➜ `acme.com`).
 2. **Verify identity** — fetch the manifest and confirm the
    `trustManifest.identity` (e.g. a SPIFFE ID or `did:web`) is bound to that
    domain.
@@ -114,10 +114,10 @@ service; `none` keeps it local. You control the topology.
 Discovery tells you *which* resource fits and *where* to reach it; you then
 connect over that resource's own mechanism:
 
-- **`application/mcp-server+json`** — fetch the artifact (`url`) or read inline
+- **`application/mcp-server-card+json`** — fetch the artifact (`url`) or read inline
   `data`, then speak MCP (JSON-RPC) to the server.
 - **`application/a2a-agent-card+json`** — load the agent card and use A2A.
-- **`application/ai-skill`** — install or load the skill.
+- **`application/agent-skills+md`** (or `+zip`) — install or load the skill.
 - **A traditional API** — call it per its OpenAPI / REST description.
 
 Load only the **selected** resource's schema into your model's context. That is

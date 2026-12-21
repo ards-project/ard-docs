@@ -49,8 +49,9 @@ POST https://your-discovery-service/search
 
 - **`query.text`** — required; the task in plain language.
 - **`query.filter`** — optional structured constraints (`type`, `tags`,
-  `capabilities`, `publisher`, `trustManifest.*`, …). Within a key, values are
-  OR'd; across keys, AND'd.
+  `capabilities`, `publisher`, …) or JSONPath keys such as
+  `$.trustManifests[*].attestations[*].type`. Within a key, values are OR'd;
+  across keys, AND'd.
 - **`federation`** — `auto` (the service merges upstream results), `referrals`
   (the service returns other services for you to query yourself), or `none`.
 - **`pageSize` / `pageToken`** — paging (default 10, max 100).
@@ -93,8 +94,8 @@ Before connecting to or invoking a discovered resource, verify the publisher:
 1. **Extract the domain** — parse the FQDN authority from the URN identifier
    (`urn:air:acme.com:travel:…` ➜ `acme.com`).
 2. **Verify identity** — fetch the manifest and confirm the
-   `trustManifest.identity` (e.g. a SPIFFE ID or `did:web`) is bound to that
-   domain.
+   entry's `trustManifests` has an element whose `contributor` (e.g. a SPIFFE ID
+   or `did:web`) denotes exactly that domain.
 3. **Audit compliance** — check the `attestations` array (SOC2, HIPAA, GDPR, …).
 4. **Verify the signature** — validate the detached JWS over the trust manifest
    to confirm the record wasn't altered in transit.
@@ -133,5 +134,5 @@ curl -s https://your-discovery-service/search \
   | jq '.results[] | {displayName, type, url, score}'
 ```
 
-Pick a result, verify its `trustManifest`, fetch its `url`, and connect over the
+Pick a result, verify its `trustManifests`, fetch its `url`, and connect over the
 resource's own mechanism.

@@ -28,7 +28,7 @@ The open protocol defined by this specification: how agentic resources describe 
 
 ### Attestation
 
-A verifiable claim attached to a catalog entry's `trustManifest` (e.g. SOC2, HIPAA, GDPR) that a registry or client can fetch and check.
+A verifiable claim attached to a catalog entry through one of its `trustManifests` (e.g. SOC2, HIPAA, GDPR) that a registry or client can fetch and check.
 
 ### ARD manifest
 
@@ -76,7 +76,7 @@ Sample natural-language queries (`representativeQueries`, 2–5 per entry) that 
 
 ### Trust manifest
 
-Optional verifiable identity and trust metadata on a catalog entry (`trustManifest`): a cryptographic `identity` (e.g. `did:web`, SPIFFE), `attestations`, `provenance`, and a detached signature. ARD communicates these signals; it does not itself confer trust.
+Optional verifiable identity and trust metadata on a catalog entry, carried in its `trustManifests` array. Each manifest names the `contributor` making the claims (an absolute URI, e.g. `did:web`, SPIFFE) and can carry `attestations`, `provenance`, and a detached signature. ARD communicates these signals; it does not itself confer trust.
 
 ### URN identifier
 

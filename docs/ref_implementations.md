@@ -271,9 +271,45 @@ pip install jsonschema
 ard-spec/conformance/bin/conformance-test manifest https://api.live.nevermined.app/.well-known/ard.json
 ```
 
+## Agentic Resource Registry
+
+The [Agentic Resource Registry](https://github.com/AgenticResourceRegistry/AgenticResourceRegistry) is an open-source (Apache-2.0), self-hostable registry and observability platform for agentic resources. It is the system of record for an organization's agentic resources — Agents, MCP servers, Skills, hooks, prompts, and sandboxes — and ships a CLI and a bundled skill that reach nine coding harnesses (Claude Code, Kiro, Cursor, Pi, Copilot, Codex, OpenCode, Antigravity, and Goose). It implements both the Publisher and Registry roles of ARD v0.91 as a projection over its native registry: the existing listings stay authoritative for install, review, and ownership, and ARD exposes them for discovery. See [`docs/adr/0001-agentic-resource-discovery.md`](https://github.com/AgenticResourceRegistry/AgenticResourceRegistry/blob/main/docs/adr/0001-agentic-resource-discovery.md) for the full design.
+
+### Publisher: pull the catalog manifest
+
+The Publisher role renders a conformant `/.well-known/ard.json` (also served at the predecessor `/.well-known/ai-catalog.json` path) listing public, approved entries. Each entry carries a permanent, domain-anchored URN (`urn:air:<deployment-domain>:<kind>:<uuid>`), the IANA media type for its kind, and an `https` `trustManifest` bound to the publisher domain. The human-readable `namespace/slug@version` is preserved as `obs:nativeRef` so a client can pivot straight to its install commands. When the registry is private, the manifest carries only the registry's own `application/ai-registry+json` entry, which advertises the operational base at `https://<deployment>/api/v1/ard`.
+
+```bash
+# Against a self-hosted instance
+curl -sS https://your-registry.example.com/.well-known/ard.json \
+  | jq '.entries | length'
+```
+
+### Registry: search & browse
+
+The Registry role exposes ARD's contract under `/api/v1/ard`: `POST /search` (mandatory) and `GET /agents` (deterministic browse), with `POST /explore` reserved for facets. Access is scoped to the registry's existing visibility rules — anonymous callers see only public, approved entries, and only when the deployment enables its public registry; signed-in callers see exactly what install would grant them, including their own pending items.
+
+```bash
+# Semantic search across Agents and all five component types
+curl -sS -X POST https://your-registry.example.com/api/v1/ard/search \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"query":{"text":"review a pull request"},"pageSize":5}' \
+  | jq -r '.results[] | "\(.displayName)\t\(.score)"'
+
+# Browse just the MCP servers in the index
+curl -sS -G "https://your-registry.example.com/api/v1/ard/agents" \
+  -H "Authorization: Bearer $TOKEN" \
+  --data-urlencode "filter=type = 'application/mcp-server-card+json'" \
+  --data-urlencode "pageSize=5" \
+  | jq -r '.items[].displayName'
+```
+
+`score` is semantic relevance only (0–100). Governance signals the registry already tracks — approval state, trust, availability, and supported harnesses — are returned as separate named fields (`obs:approval`, `obs:trust`, `obs:availability`, `obs:supportedHarnesses`) rather than blended into the score. Federation is bounded by an administrator allowlist and selectable per request (`none` / `auto` / `referrals`), so internal search text never leaves the deployment unless an upstream is explicitly allowed. Conformance is tested in CI against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) pinned at the implemented spec commit.
+
 ## ASM reference metadata publisher
 
-[ASM](https://github.com/YE-YI7/asm-spec) publishes tool reference metadata through the ARD Publisher interface at [`asm-spec.onrender.com/.well-known/ard.json`](https://asm-spec.onrender.com/.well-known/ard.json). Its 30 entries use `application/asm+json`, link to full ASM manifests, and expose setup, access, risk and source-freshness fields through a JSON-LD `asm` namespace. The landing pages advertise `<link rel="ard">`; the predecessor `/.well-known/ai-catalog.json` remains available.
+[ASM](https://github.com/YE-YI7/asm-spec) publishes tool reference metadata through the ARD Publisher interface at [`asm-spec.onrender.com/.well-known/ard.json`](https://asm-spec.onrender.com/.well-known/ard.json). Its 30 entries use `application/asm+json`, link to full ASM manifests, and expose setup, access, risk and source-freshness fields through a JSON-LD `asm` namespace. The landing pages advertise `<link rel="ard">`. ASM also serves `/.well-known/ai-catalog.json`.
 
 ### Read the metadata and its source dates
 
@@ -286,7 +322,7 @@ curl -fsS https://asm-spec.onrender.com/.well-known/ard.json \
 
 This deployment is a **demonstration dataset**: all 30 source snapshots are currently marked `expired`, with source verification dates of June 8–9, 2026. Publication does not renew those dates. Its price and capability fields are historical examples, not current provider guarantees. See the [data-quality policy](https://github.com/YE-YI7/asm-spec/blob/main/docs/data-quality/README.md).
 
-### Check publisher conformance
+### Reproduce the ARD v0.91 publisher checks
 
 Checked on **2026-10-18 UTC** by [YE-YI7](https://github.com/YE-YI7), the publisher maintainer (self-reported), using the upstream CLI and schema at [`ard-spec@49eb4df`](https://github.com/ards-project/ard-spec/tree/49eb4df6f3841ccecc5c31d5175117337b568bdf):
 

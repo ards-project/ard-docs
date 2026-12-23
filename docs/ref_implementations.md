@@ -309,12 +309,12 @@ curl -sS -G "https://your-registry.example.com/api/v1/ard/agents" \
 
 ## Neuronto
 
-[Neuronto](https://neuronto.com) is a hosted federated registry and publisher at `https://neuronto.com`, [open source](https://github.com/neuronto/agentic-resource-discovery) under Apache-2.0. It implements `federation: auto` as live fan-out: one query is answered from its own index and, concurrently, from the other public ARD registries, with the orderings fused by reciprocal rank fusion and per-upstream status reported in the response. It validates against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in both registry and publisher modes. Beyond the entry level, it introspects the MCP servers it indexes, reading each server's own `tools/list`, and serves that verified tool surface (31,000+ tools) as a searchable layer, with reachability and auth requirements recorded per endpoint.
+[Neuronto](https://neuronto.com) is a hosted federated registry and publisher at `https://neuronto.com`, [open source](https://github.com/neuronto/agentic-resource-discovery) under Apache-2.0. It reads and serves both `/.well-known/ai-catalog.json` and `/.well-known/ard.json`, follows nested catalogs, and returns `version`, `updatedAt` and `trustManifests` on results where the publisher states them. With `federation: auto`, a query its own index answers with high confidence stays local; any other query also goes to the other public ARD registries, with the orderings fused by reciprocal rank fusion and the outcome reported in the response. It validates against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in both registry and publisher modes. Beyond the entry level, it introspects the MCP servers it indexes, reading each server's own `tools/list`, and serves those tools as a searchable layer, with reachability and auth requirements recorded per endpoint.
 
 ### Search the federation
 
 ```bash
-# One query across this index and every public ARD registry, fused
+# Search this index, and the other public ARD registries when it is not confident
 curl -sS -X POST https://neuronto.com/search \
   -H 'content-type: application/json' \
   -d '{"query":{"text":"extract text from a pdf"},"federation":"auto","pageSize":5}' \
@@ -334,12 +334,13 @@ curl -sS 'https://neuronto.com/tools?q=send+an+email&limit=5' \
 
 ### MCP
 
-Also reachable as an MCP server at `https://neuronto.com/mcp` (streamable HTTP, no key); its `find_resource`, `find_tool` and `registry_stats` tools query the same index. Its publisher manifest is at [`neuronto.com/.well-known/ard.json`](https://neuronto.com/.well-known/ard.json).
+Also reachable as an MCP server at `https://neuronto.com/mcp` (streamable HTTP, no key); its `find_resource`, `find_tool` and `registry_stats` tools query the same index. Its publisher manifest is at [`ai-catalog.json`](https://neuronto.com/.well-known/ai-catalog.json) and [`ard.json`](https://neuronto.com/.well-known/ard.json).
 
 ### Check conformance
 
 ```bash
+pip install jsonschema   # enables the strict schema check
 git clone https://github.com/ards-project/ard-spec
 ard-spec/conformance/bin/conformance-test registry  https://neuronto.com
-ard-spec/conformance/bin/conformance-test manifest https://neuronto.com/.well-known/ard.json
+ard-spec/conformance/bin/conformance-test publisher neuronto.com
 ```

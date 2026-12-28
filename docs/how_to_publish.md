@@ -65,3 +65,25 @@ For dynamic discovery services (`POST /search`), publish an `SRV` record:
 | Name / Service | Type | Port | Target |
 | :--- | :--- | :--- | :--- |
 | `_search._agents.yourdomain.com` | `SRV` | `443` | `search.yourdomain.com` |
+---
+
+## Optional: Reference a witness receipt in your manifest
+
+An entry can carry a `trustManifest` with `attestations`: pointers to evidence that a registry or client can fetch and check, as described in §4.5.2 of the specification. One kind of attestation is a receipt from an independent witness, a neutral third party that signs a statement that it received a fingerprint of the work at a stated time.
+
+Add the attestation to your entry's existing `trustManifest`, alongside its `identity`, which ARD requires. The example below shows the `attestations` part only.
+
+```json
+"trustManifest": {
+  "attestations": [
+    {
+      "type": "witness-evidence",
+      "uri": "https://raw.githubusercontent.com/violetclaire/popcorn-temporal-anchor/main/witness-evidence-bundle/witness-evidence-bundle-example-2026-11-29.json",
+      "mediaType": "application/json",
+      "digest": "sha256:8c4c1cb8c81a306de8e109d627ad88b90a249a2c6bb14f30a62b41f64a40742c"
+    }
+  ]
+}
+```
+
+The `digest` covers the referenced receipt bundle itself. Anyone can verify the bundle offline against the witness's published keys, without contacting the witness. The example above is a live bundle: fetch it, hash it, and check it yourself. Neither ARD nor the witness vouches for the agent. The attestation only carries evidence for the client to check.

@@ -306,3 +306,36 @@ curl -sS -G "https://your-registry.example.com/api/v1/ard/agents" \
 ```
 
 `score` is semantic relevance only (0–100). Governance signals the registry already tracks — approval state, trust, availability, and supported harnesses — are returned as separate named fields (`obs:approval`, `obs:trust`, `obs:availability`, `obs:supportedHarnesses`) rather than blended into the score. Federation is bounded by an administrator allowlist and selectable per request (`none` / `auto` / `referrals`), so internal search text never leaves the deployment unless an upstream is explicitly allowed. Conformance is tested in CI against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) pinned at the implemented spec commit.
+
+## ALLAGENTS
+
+[ALLAGENTS](https://allagents.app) is a public directory of AI agents and MCP servers that calls the endpoints it lists. Its ARD registry serves about 48,000 entries (MCP servers and A2A agents), and each result carries what the directory observed itself: which protocols answered a real call, on which of the last 14 days the endpoint answered, and whether the owner proved control of the domain. These facts travel as namespaced terms (`https://allagents.app/ns#`) and can be used as filters. `score` stays relevance only.
+
+No account or key is needed. The publisher manifest is at [`allagents.app/.well-known/ard.json`](https://allagents.app/.well-known/ard.json), and the registry base is `https://allagents.app/ard`.
+
+### Search, keeping only endpoints that answered
+
+```bash
+curl -sS -X POST https://allagents.app/ard/search \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"weather forecast","filter":{"$['"'"'allagents:verified'"'"'][*]":["mcp"]}},"pageSize":5}' \
+  | jq -r '.results[] | "\(.displayName)\t\(."allagents:last14")"'
+```
+
+In `allagents:last14`, each character is one day, oldest first: `1` answered, `0` did not answer, `-` not checked.
+
+### Explore
+
+```bash
+curl -sS -X POST https://allagents.app/ard/explore \
+  -H 'content-type: application/json' \
+  -d '{"resultType":{"facets":[{"field":"type"},{"field":"allagents:verified"}]}}' \
+  | jq '.facets'
+```
+
+### Check conformance
+
+```bash
+git clone https://github.com/ards-project/ard-spec
+ard-spec/conformance/bin/conformance-test registry https://allagents.app/ard
+```

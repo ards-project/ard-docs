@@ -47,27 +47,51 @@ Call search directly at `POST https://agentfinder.github.com/api/v1/search`. The
 ## Cisco AI Catalog
 
 The [AGNTCY Agent Directory](https://dir.agntcy.org) reference implementation of ARD is deployed by the Cisco [AI Catalog](https://ai-catalog.outshift.io).
-The catalog can be pulled from [`ai-catalog.outshift.io/.well-known/ard.json`](https://ai-catalog.outshift.io/.well-known/ard.json).
-It supports secure verification through trust manifests, so clients can validate publisher identity and resource integrity before use.
+The publisher manifest at [`ai-catalog.outshift.io/.well-known/ai-catalog.json`](https://ai-catalog.outshift.io/.well-known/ai-catalog.json) lists four sub-catalogs of type `application/ai-catalog+json` (A2A agents, MCP servers, Agent Skills, and Agent Skill bundles), each resolved through `/v1/catalog`.
+Each entry is signed with a `publisher-identity` attestation as a sigstore bundle and `derivedFrom` provenance, so clients can validate publisher identity and resource integrity before use.
 
 ### 1. Pull the catalog manifest
 
 ```bash
-curl -sS https://ai-catalog.outshift.io/.well-known/ard.json | jq '.entries | length'
+curl -sS https://ai-catalog.outshift.io/.well-known/ai-catalog.json \
+  | jq -r '.entries[] | [.displayName, .url] | @tsv'
 ```
 
-### 2. Discover A2A cards
+### 2. Follow a sub-catalog
+
+MCP servers:
 
 ```bash
-curl -sS 'https://ai-catalog.outshift.io/v1/agents?filter=type%3Dapplication%2Fa2a-agent-card%2Bjson' \
-	| jq -r '.results[] | "\(.displayName)\t\(.data.card_data.url // .identifier)"'
+curl -sS 'https://ai-catalog.outshift.io/v1/catalog?filter=type%3Dapplication%2Fmcp-server-card%2Bjson' \
+  | jq -r '.entries[] | "\(.displayName)\t\(.identifier)"'
 ```
 
-### 3. Search by card type and extract trust details
+A2A agents:
 
 ```bash
-curl -sS 'https://ai-catalog.outshift.io/v1/agents?filter=type%3Dapplication%2Fmcp-server-card%2Bjson' \
-	| jq -r '.results[] | {displayName, identity: .trustManifest.identity, identityType: .trustManifest.identityType, cardUrl: .data.card_data.url} | @json'
+curl -sS 'https://ai-catalog.outshift.io/v1/catalog?filter=type%3Dapplication%2Fa2a-agent-card%2Bjson' \
+  | jq -r '.entries[] | "\(.displayName)\t\(.identifier)"'
+```
+
+### 3. Search the index
+
+Pass `query` as a string. `GET /v1/agents` serves the same records for deterministic browse.
+
+```bash
+curl -sS -X POST https://ai-catalog.outshift.io/v1/search \
+  -H 'content-type: application/json' \
+  -d '{"query":"grafana"}' \
+  | jq -r '.results[] | "\(.displayName)\t\(.type)"'
+```
+
+### 4. Inspect trust and provenance
+
+`provenance` is on `trustManifest`.
+
+```bash
+curl -sS 'https://ai-catalog.outshift.io/v1/catalog?filter=type%3Dapplication%2Fmcp-server-card%2Bjson' \
+  | jq '.entries[0].trustManifest
+        | {identity, identityType, attestation: .attestations[0].type, provenance: .provenance[0].relation}'
 ```
 
 ## Ora Directory
@@ -335,3 +359,41 @@ python ard-spec/conformance/bin/conformance-test manifest https://asm-spec.onren
 ```
 
 Both checks returned **PASS: 0 errors, 0 warnings, 30 informational messages** for the valid extension media type. The checks used a standard HTTPS proxy in the maintainer's environment, with no custom request headers. These are live Publisher/manifest checks; ASM does not claim ARD Registry search/explore conformance or verified execution of the listed tools.
+
+## Neuronto
+
+[Neuronto](https://neuronto.com) is a hosted federated registry and publisher at `https://neuronto.com`, [open source](https://github.com/neuronto/agentic-resource-discovery) under Apache-2.0. It reads and serves both `/.well-known/ai-catalog.json` and `/.well-known/ard.json`, follows nested catalogs, and returns `version`, `updatedAt` and `trustManifests` on results where the publisher states them. With `federation: auto`, a query its own index answers with high confidence stays local; any other query also goes to the other public ARD registries, with the orderings fused by reciprocal rank fusion and the outcome reported in the response. It validates against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in both registry and publisher modes. Beyond the entry level, it introspects the MCP servers it indexes, reading each server's own `tools/list`, and serves those tools as a searchable layer, with reachability and auth requirements recorded per endpoint.
+
+### Search the federation
+
+```bash
+# Search this index, and the other public ARD registries when it is not confident
+curl -sS -X POST https://neuronto.com/search \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"extract text from a pdf"},"federation":"auto","pageSize":5}' \
+  | jq -r '.results[] | "\(.displayName)\t\(.score)\t\(.source)"'
+
+# Browse: GET /agents and POST /explore implement the full contract
+curl -sS 'https://neuronto.com/agents?pageSize=5' | jq -r '.items[].identifier'
+```
+
+### Search verified tools
+
+```bash
+# Individual MCP tools, read from each live server's own tools/list
+curl -sS 'https://neuronto.com/tools?q=send+an+email&limit=5' \
+  | jq -r '.results[] | "\(.tool)\t\(.server)"'
+```
+
+### MCP
+
+Also reachable as an MCP server at `https://neuronto.com/mcp` (streamable HTTP, no key); its `find_resource`, `find_tool` and `registry_stats` tools query the same index. Its publisher manifest is at [`ai-catalog.json`](https://neuronto.com/.well-known/ai-catalog.json) and [`ard.json`](https://neuronto.com/.well-known/ard.json).
+
+### Check conformance
+
+```bash
+pip install jsonschema   # enables the strict schema check
+git clone https://github.com/ards-project/ard-spec
+ard-spec/conformance/bin/conformance-test registry  https://neuronto.com
+ard-spec/conformance/bin/conformance-test publisher neuronto.com
+```

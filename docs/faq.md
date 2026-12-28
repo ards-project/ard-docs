@@ -36,7 +36,7 @@ Traditional tool selection requires stuffing every available schema into the sys
 The specification's role here is narrow and deliberate: it gives a publisher a **mechanism to assert verifiable claims**, and a registry or client a **standard way to check them**. ARD itself verifies nothing and vouches for no one. An entry can carry:
 
 - **Domain-anchored identity** — a mechanism to declare a publisher domain in the entry's URN (`urn:air:acme.com:...`), so identity is rooted in DNS rather than a self-asserted label and can be checked by whoever consumes the entry.
-- **Verified publishers** — a mechanism for a publisher to *demonstrate* they are who they claim: a `trustManifest.identity` (e.g. `did:web`, SPIFFE, or an Agent Name Service (ANS) identity) that a registry or client cryptographically verifies against the publisher's domain. The protocol carries the claim; the registry or client performs the verification.
+- **Verified publishers** — a mechanism for a publisher to *demonstrate* they are who they claim: a trust manifest in the entry's `trustManifests` array whose `contributor` (e.g. a `did:web`, SPIFFE, or Agent Name Service (ANS) identity) a registry or client cryptographically verifies against the publisher's domain. The protocol carries the claim; the registry or client performs the verification.
 - **Signed metadata** — a mechanism to attach a detached JWS `signature` over the trust manifest, so a client can confirm the record was not altered in transit or by an intermediary.
 - **Provenance** — a mechanism to declare lineage (`derivedFrom`, `publishedFrom`) that records where a resource came from.
 - **Attestations** — a mechanism to reference verifiable compliance artifacts (SOC2, HIPAA, GDPR, …) so they can be fetched and checked.
@@ -49,7 +49,7 @@ In every case ARD *enables the communication* of a trust signal. Whether the sig
 
 They are complementary. ARD focuses on task-based discovery — given a job, which agentic resource fits and where to reach it — across many kinds of resource. The Agent Name Service (ANS) focuses on secure naming and identity: a DNS-inspired directory where an agent's name resolves to a PKI-verified (X.509) identity. The two reinforce each other — discovery is only useful if you can trust the identity behind a result.
 
-ARD is built to carry that identity rather than reinvent it. A catalog entry's `trustManifest.identity` is an open field: alongside `did:web` and SPIFFE, it can reference an ANS identity, so a registry or client can resolve and verify the publisher through ANS before invoking. ARD communicates the claim; ANS is one of the mechanisms a consumer uses to verify it.
+ARD is built to carry that identity rather than reinvent it. The `contributor` of each element in a catalog entry's `trustManifests` can be any absolute URI: alongside `did:web` and SPIFFE, it can reference an ANS identity, so a registry or client can resolve and verify the publisher through ANS before invoking. ARD communicates the claim; ANS is one of the mechanisms a consumer uses to verify it.
 
 In short: find the resource with ARD, and trust the name behind it with ANS.
 
@@ -63,7 +63,7 @@ A registry is a **trust boundary defined by its curation policy** — what it ch
 
 ## Does ARD verify that a tool or agent is safe?
 
-**No — and it does not claim to.** Safety is not a property a discovery protocol can compute. What ARD does is let the relevant facts travel so others can judge. It enables a publisher to **communicate a verifiable identity** (a domain-anchored URN), to **show they are a verified publisher** (a `trustManifest.identity` such as `did:web` or SPIFFE that a registry or client checks against their domain), to ship **signed metadata** (a detached JWS signature proving the record is unaltered), and to declare **provenance** for where the resource came from. The safety call is then made by the **registry that curated the result** and the **client that verifies these signals** before invoking — not by the protocol. The relevance `score` returned by a search is *relevance only* and **MUST NOT** be read as a trust, compliance, or safety rating.
+**No — and it does not claim to.** Safety is not a property a discovery protocol can compute. What ARD does is let the relevant facts travel so others can judge. It enables a publisher to **communicate a verifiable identity** (a domain-anchored URN), to **show they are a verified publisher** (a trust manifest whose `contributor`, such as a `did:web` or SPIFFE identity, a registry or client checks against their domain), to ship **signed metadata** (a detached JWS signature proving the record is unaltered), and to declare **provenance** for where the resource came from. The safety call is then made by the **registry that curated the result** and the **client that verifies these signals** before invoking — not by the protocol. The relevance `score` returned by a search is *relevance only* and **MUST NOT** be read as a trust, compliance, or safety rating.
 
 ---
 

@@ -306,3 +306,70 @@ curl -sS -G "https://your-registry.example.com/api/v1/ard/agents" \
 ```
 
 `score` is semantic relevance only (0–100). Governance signals the registry already tracks — approval state, trust, availability, and supported harnesses — are returned as separate named fields (`obs:approval`, `obs:trust`, `obs:availability`, `obs:supportedHarnesses`) rather than blended into the score. Federation is bounded by an administrator allowlist and selectable per request (`none` / `auto` / `referrals`), so internal search text never leaves the deployment unless an upstream is explicitly allowed. Conformance is tested in CI against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) pinned at the implemented spec commit.
+
+## Apicurio Registry
+
+[Apicurio Registry](https://github.com/Apicurio/apicurio-registry) is an open-source (Apache-2.0), self-hosted registry for schemas, API definitions and AI resources. Alongside Avro, Protobuf, JSON Schema, OpenAPI and AsyncAPI, it stores A2A Agent Cards and MCP tool definitions as versioned artifacts, with validity and compatibility rules, references between artifacts, and access control. It implements the ARD Publisher and Registry roles over those artifacts: registered Agent Cards and MCP tools are published in `/.well-known/ard.json` with domain-anchored `urn:air:` identifiers, and are searchable through the ARD Registry interface under `/.well-known/ard`.
+
+ARD support is experimental and must be switched on. It is available from 3.3.x; 3.3.x passes the conformance suite in `manifest` mode, and `registry` mode passes on the 3.4 development line (the `GET /agents` pagination fix ships in 3.4.0). Federation is not implemented (`federation: none` semantics), and entries carry no trust manifests.
+
+### Run a registry with ARD enabled
+
+```bash
+docker run -d --name apicurio-registry -p 8080:8080 \
+  -e APICURIO_FEATURES_EXPERIMENTAL_ENABLED=true \
+  -e APICURIO_A2A_ENABLED=true \
+  -e APICURIO_MCP_TOOLS_ENABLED=true \
+  -e APICURIO_AI_CATALOG_ENABLED=true \
+  -e APICURIO_ARD_ENABLED=true \
+  quay.io/apicurio/apicurio-registry:3.3.6
+```
+
+### Register an A2A agent
+
+```bash
+CARD='{"name":"Currency Converter","description":"Converts amounts between currencies.","version":"1.0.0",
+  "supportedInterfaces":[{"url":"https://agents.example.com/currency","protocolBinding":"JSONRPC","protocolVersion":"1.0"}],
+  "capabilities":{},"skills":[{"id":"convert","name":"Convert currency","description":"Convert an amount","tags":["finance"]}],
+  "defaultInputModes":["text"],"defaultOutputModes":["text"]}'
+
+jq -n --arg c "$CARD" '{artifactId:"currency-converter",artifactType:"AGENT_CARD",
+  firstVersion:{content:{content:$c,contentType:"application/json"}}}' \
+  | curl -sS -X POST http://localhost:8080/apis/registry/v3/groups/finance/artifacts \
+      -H 'content-type: application/json' -d @-
+```
+
+### Publisher: pull the catalog manifest
+
+```bash
+curl -sS http://localhost:8080/.well-known/ard.json | jq '.entries[] | {identifier, type, displayName}'
+```
+
+The manifest also lists the registry itself as an `application/ai-registry+json` entry pointing at its search endpoint.
+
+### Registry: search, browse and explore
+
+```bash
+curl -sS -X POST http://localhost:8080/.well-known/ard/search \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"currency"},"pageSize":5}' \
+  | jq '.results[] | {identifier, displayName, url}'
+
+curl -sS "http://localhost:8080/.well-known/ard/agents?pageSize=5"
+
+curl -sS -X POST http://localhost:8080/.well-known/ard/explore \
+  -H 'content-type: application/json' \
+  -d '{"query":{"text":"currency"},"resultType":{"facets":[{"field":"type"}]}}'
+```
+
+Results respect the registry's access control and agent visibility settings. ARD search is also available to AI assistants as the `ard_search` tool of the [Apicurio Registry MCP server](https://www.apicur.io/registry/docs/).
+
+### Check conformance
+
+```bash
+git clone https://github.com/ards-project/ard-spec
+pip install jsonschema
+ard-spec/conformance/bin/conformance-test manifest http://localhost:8080/.well-known/ard.json
+```
+
+The project runs the conformance suite in both modes, pinned to the implemented spec commit, in CI.

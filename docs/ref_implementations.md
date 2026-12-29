@@ -170,6 +170,17 @@ curl -sS https://registry.desvela.dev/mcp \
 
 Remote MCP server at `https://registry.desvela.dev/mcp` (Streamable HTTP), exposing `preflight(domain)` and `watch(domain, webhook_url)` — the latter delivers an HMAC-signed webhook when a domain's agent-facing surfaces change.
 
+### Check conformance
+
+It passes this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) in both registry and publisher modes, with 0 errors and 0 warnings (checked December 29, 2026).
+
+```bash
+pip install jsonschema   # enables the strict schema check
+git clone https://github.com/ards-project/ard-spec
+ard-spec/conformance/bin/conformance-test registry  https://registry.desvela.dev
+ard-spec/conformance/bin/conformance-test publisher desvela.dev
+```
+
 ## ANS Finder
 
 The [ANS Finder](https://github.com/agentnameservice/ans) is the discovery service of the open-source **Agent Name Service (ANS)** reference implementation — a registration authority, transparency log, and offline verifier in Go, based on the ANS IETF draft. The Finder tails the registry's lifecycle event feed, projects every ANS-registered agent into a search index, and serves the ARD Registry REST interface: `POST /v1/search` and `POST /v1/explore` (ARDS v0.9). What sets it apart is verifiable registration: every catalog entry's `trustManifest.attestations[]` carries an `ANS-Registration` attestation whose URI resolves to a SCITT COSE receipt on the ANS Transparency Log, so a client can cryptographically verify an agent's registration — independently of the Finder — before invoking it. It validates against this project's [conformance suite](https://github.com/ards-project/ard-spec/tree/main/conformance) (registry mode).

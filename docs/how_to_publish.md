@@ -6,9 +6,9 @@ This guide is about publishing on the public internet so that public discovery s
 
 ---
 
-## Step 1: Create the manifest (`ard.json`)
+## Step 1: Create the manifest (`ai-catalog.json`)
 
-Create a static `ard.json` manifest listing your agentic resources. Below is a copy-pasteable template:
+Create a static `ai-catalog.json` manifest listing your agentic resources. Below is a copy-pasteable template:
 
 ```json
 {
@@ -41,13 +41,15 @@ Create a static `ard.json` manifest listing your agentic resources. Below is a c
 
 Upload the manifest to your domain:
 ```text
-https://<your-domain>/.well-known/ard.json
+https://<your-domain>/.well-known/ai-catalog.json
 ```
+
+Already serving `/.well-known/ard.json`? You stay discoverable and need no change: a conformant client reads both paths, and you may serve the same document at both.
 
 Ensure your web server serves it with:
 
 *   **HTTPS**: Secure connection only.
-*   **Content-Type**: `application/json`
+*   **Content-Type**: `application/ai-catalog+json` (recommended; clients must not reject a valid manifest because of its media type)
 *   **CORS header**: `Access-Control-Allow-Origin: *` (crucial for crawlers to fetch it).
 
 ---

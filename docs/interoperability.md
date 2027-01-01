@@ -9,11 +9,13 @@ ARD is designed as a **superset** of existing agent and tool discovery approache
 
 ## How does ARD relate to AI Catalog?
 
-ARD defines its own entry and its own manifest at `/.well-known/ard.json`. It shares vocabulary with the **[AI Catalog](https://ai-catalog.io/)** standard — the same URN form, the same IANA media types, the same trust manifest shape — because the two were developed by overlapping communities.
+ARD builds on the **[AI Catalog](https://ai-catalog.io/)** standard. As of ARD 1.0, the two share one object model: an ARD entry is a subclass of the AI Catalog entry, with the same identifiers, IANA media types, and `trustManifests`. The document a publisher hosts is an `application/ai-catalog+json` document.
 
-The relationship is **compatibility, not dependency**. As of AI Catalog v0.9-RC, an ARD entry carries every member a catalog entry requires — `identifier`, `type`, and `url` or `data` — so a single document can satisfy both formats' core requirements. Compatibility with later AI Catalog versions is evaluated by the ARD maintainers as those versions are released. ARD additionally expects [representative queries](glossary.md#representative-queries), the signal a search service ranks on, which the catalog format does not define. A catalog entry that omits them remains perfectly valid — it simply will not surface in search.
+**Every ARD entry is a valid catalog entry, but not every catalog entry is an ARD entry.** ARD adds the terms discovery needs, chiefly [representative queries](glossary.md#representative-queries), the signal a search service ranks on. A catalog entry that omits them remains perfectly valid — it simply will not surface in search.
 
-Each specification's conformance is self-contained. A change to what a catalog entry requires does not change what an ARD entry requires, and the reverse; neither is normative for the other. Both may add terms the other does not recognize, and a consumer processes the terms it knows and preserves the rest. An ARD discovery service may also ingest an AI Catalog document directly; when a publisher serves both `ard.json` and `ai-catalog.json` with entries that share an `identifier`, the `ard.json` entry takes precedence for ARD discovery.
+ARD pins a specific AI Catalog version. A change to AI Catalog reaches ARD only when ARD updates that pin.
+
+A client reads both `/.well-known/ai-catalog.json` and `/.well-known/ard.json`, so publishers at either path are discoverable. New publishers should serve `ai-catalog.json`. A publisher may serve both, normally with the same document; the specification gives neither path precedence.
 
 In practice this means a single document can serve both ecosystems today without translating between schemas.
 
@@ -23,7 +25,7 @@ In practice this means a single document can serve both ecosystems today without
 
 The ecosystem already has many **curated collections of agentic resources**: registries for MCP servers, A2A agents, and Agent Plugins, as well as platform tool catalogs from some partners. Each is a **centralized directory** — resources are submitted to it, it owns the canonical list, and clients query that one list. They're useful, but each is an island, with its own onboarding, governance, and reach.
 
-ARD inverts the relationship. Instead of publishing *into* each collection, a publisher describes a resource once on its own domain (`yourdomain.com/.well-known/ard.json`), and any discovery service can index it organically — no central gatekeeper, no per-collection re-registration. Discovery becomes a property of the open web, the way search engines crawl sites, rather than a list owned by one operator.
+ARD inverts the relationship. Instead of publishing *into* each collection, a publisher describes a resource once on its own domain (`yourdomain.com/.well-known/ai-catalog.json`), and any discovery service can index it organically — no central gatekeeper, no per-collection re-registration. Discovery becomes a property of the open web, the way search engines crawl sites, rather than a list owned by one operator.
 
 These collections don't disappear in this model — they become **ARD discovery services**. A registry, plugin directory, or tool catalog can index ARD entries from across the web, apply its own curation and trust policy, and expose the result; clients choose which to query, and they compose. So "ARD vs. a registry" is the wrong axis: ARD is the specification that lets *many* curated collections — public, vendor, and internal — index the same published resource without anyone having to choose just one.
 
@@ -56,4 +58,4 @@ In short: built-in tool search selects among known tools; ARD is the layer that 
 
 ## What about the ACP Agent Registry
 
-The list of ACP agents in [ACP's Agent Registry](https://agentclientprotocol.com/get-started/registry) is already structurally close to an ARD manifest. ACP registries can export their directory manifests as standard `ard.json` feeds, enabling instant web-scale discovery for editor-context agents — without those agents having to be re-registered anywhere.
+The list of ACP agents in [ACP's Agent Registry](https://agentclientprotocol.com/get-started/registry) is already structurally close to an ARD manifest. ACP registries can export their directory manifests as standard ARD manifests, enabling instant web-scale discovery for editor-context agents — without those agents having to be re-registered anywhere.

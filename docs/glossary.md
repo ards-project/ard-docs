@@ -12,7 +12,7 @@ A *product*: one discovery service built on ARD — [github.com/agentfinder](htt
 
 ### AI Catalog
 
-A separate manifest standard developed by overlapping communities that shares much of ARD's vocabulary. ARD defines its own [ARD entry](#ard-entry) and its own manifest at `ard.json`; the two are independent specifications, and each one's conformance is self-contained — a change to what a catalog entry requires does not change what an ARD entry requires, and the reverse. As of AI Catalog v0.9-RC, an ARD entry carries every member a catalog entry requires (`identifier`, `type`, and `url` or `data`); compatibility with later AI Catalog versions is evaluated by the ARD maintainers as those versions are released. See [How does ARD relate to AI Catalog?](interoperability.md#how-does-ard-relate-to-ai-catalog).
+The manifest standard ARD builds on. As of ARD 1.0, an [ARD entry](#ard-entry) is a subclass of the AI Catalog entry, and an [ARD manifest](#ard-manifest) is an `application/ai-catalog+json` document. ARD pins a specific AI Catalog version, so a change to AI Catalog reaches ARD only when ARD updates that pin. See [How does ARD relate to AI Catalog?](interoperability.md#how-does-ard-relate-to-ai-catalog).
 
 ### AI client
 
@@ -32,7 +32,7 @@ A verifiable claim attached to a catalog entry through one of its `trustManifest
 
 ### ARD manifest
 
-The document a publisher hosts at `https://<domain>/.well-known/ard.json` to advertise its agentic resources: a JSON document with an `entries` array of ARD entries.
+The document a publisher hosts at a [well-known URI](#well-known-uri) to advertise its agentic resources: an `application/ai-catalog+json` document with an `entries` array of ARD entries.
 
 ### Catalog entry
 
@@ -56,7 +56,7 @@ The IANA media type in a catalog entry's `type` field, identifying what an artif
 
 ### Publisher
 
-Whoever hosts an `ard.json` describing one or more agentic resources, typically at `https://<domain>/.well-known/ard.json`.
+Whoever hosts an [ARD manifest](#ard-manifest) describing one or more agentic resources, typically at `https://<domain>/.well-known/ai-catalog.json`.
 
 ### Referral
 
@@ -84,4 +84,4 @@ A catalog entry's domain-anchored logical identifier, `urn:air:<publisher>:<name
 
 ### Well-known URI
 
-The conventional manifest location, `https://<domain>/.well-known/ard.json`, where discovery services look for a publisher's entries.
+The conventional manifest location where discovery services look for a publisher's entries: `https://<domain>/.well-known/ai-catalog.json`, `https://<domain>/.well-known/ard.json`, or both. Conformant clients read both; new publishers should serve `ai-catalog.json`.

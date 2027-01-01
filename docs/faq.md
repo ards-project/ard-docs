@@ -21,7 +21,7 @@ Traditional tool selection requires stuffing every available schema into the sys
 
 ## Do I need to register my agentic resources on a central directory?
 
-**No.** You have absolute publishing sovereignty. You host `ard.json` on your own domain (`yourdomain.com/.well-known/ard.json`) to advertise your agentic resources. Any compliant discovery service can find and index your endpoint organically, without requiring permission.
+**No.** You have absolute publishing sovereignty. You host a manifest on your own domain (`yourdomain.com/.well-known/ai-catalog.json`) to advertise your agentic resources. Any compliant discovery service can find and index your endpoint organically, without requiring permission.
 
 ---
 
@@ -83,4 +83,7 @@ Compared with today's ad hoc wiring — copy-pasted endpoints with no identity o
 
 ## How can I give feedback?
 
-ARD is being developed in the open, and feedback is welcome. The best way to suggest changes, report a problem, or ask a question about the specification is to **open an issue on GitHub**: [github.com/ards-project/docs/issues](https://github.com/ards-project/docs/issues).
+ARD is being developed in the open, and feedback is welcome. The best way to suggest changes, report a problem, or ask a question is to **open an issue on GitHub**:
+
+- **The specification, schemas, or conformance tool**: [github.com/ards-project/ard-spec/issues](https://github.com/ards-project/ard-spec/issues)
+- **This website**: [github.com/ards-project/ard-docs/issues](https://github.com/ards-project/ard-docs/issues)
